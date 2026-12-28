@@ -6,6 +6,12 @@
 
 ![Окно Mixer Transfer](docs/window.png)
 
+## Скачать
+
+[**Mixer Transfer для Windows**](https://github.com/9519860664r-oss/mixer-transfer/releases/latest): один файл, установка не нужна.
+
+Программа не подписана, поэтому при первом запуске Windows может показать предупреждение. Нажми «Подробнее» → «Выполнить в любом случае».
+
 ## Как пользоваться
 
 1. Перетащи в окно проект, из которого берёшь микшер: `.flp` или `.zip`. Лишние каналы сними галочкой.
@@ -55,7 +61,7 @@ python -m venv .venv
 
 ## Лицензия
 
-Код открыт: пользуйся, изучай, меняй и делись бесплатно. **Продавать программу и убирать имя разработчика нельзя.** Музыку, сделанную с её помощью, можно продавать без ограничений. Полный текст: [LICENSE.md](LICENSE.md).
+Код открыт: пользуйся, изучай, меняй и делись бесплатно. **Продавать программу и убирать имя разработчика нельзя.** Музыку, сделанную с её помощью, можно продавать без ограничений. Полный текст: [LICENSE.md](LICENSE.md). Лицензии библиотек внутри `.exe`: [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
 
 Разработчик: **Goth Angel (Mikhail Mikhalchenko)** · [Telegram](https://t.me/GothAngelsss) · [GitHub](https://github.com/9519860664r-oss)
 
@@ -64,6 +70,8 @@ python -m venv .venv
 ## English
 
 FL Studio can save a single mixer track, but its sends are lost. Mixer Transfer copies whole groups of tracks from one project to another: plugins with their settings, levels, EQ, names, colors, sends with their amounts, and sidechains.
+
+[**Download for Windows**](https://github.com/9519860664r-oss/mixer-transfer/releases/latest): a single file, no installation. It isn't code-signed, so Windows may warn you on first start: click «More info» → «Run anyway».
 
 1. Drop the source project (`.flp` or `.zip`) into the window and untick the tracks you don't need.
 2. Pick the target project at the bottom. Save it in FL first if it is open.
