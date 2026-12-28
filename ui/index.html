@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Mixer Transfer</title>
+<style>
+:root{--bg:#141317;--side:#1a181e;--line:#29262f;--hi:#26222e;--tx:#ece9f1;--dim:#9b95a6;--low:#6d6778;--ac:#b79cff;--ac2:#cbb7ff;--bad:#ff8f8f}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:14px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;background:var(--bg);color:var(--tx);display:grid;grid-template-columns:248px 1fr;overflow:hidden;user-select:none}
+button,input{font:inherit;color:inherit;background:none;border:0;outline:0}
+button{cursor:pointer}
+:focus-visible{box-shadow:0 0 0 2px var(--ac)}
+aside{background:var(--side);display:flex;flex-direction:column;padding:14px 10px;min-height:0}
+#new{padding:10px 12px;border-radius:9px;text-align:left;color:var(--ac2);font-weight:600}
+#new:hover,.pr:hover{background:#221f28}
+#new.on,.pr.on{background:var(--hi)}
+#presets{overflow:auto;margin-top:8px;flex:1}
+.pr{display:flex;width:100%;gap:10px;padding:9px 12px;border-radius:9px;text-align:left;align-items:baseline}
+.pr b{font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr i{font-style:normal;color:var(--low);font-size:12.5px;font-variant-numeric:tabular-nums}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+header{display:flex;align-items:center;gap:12px;padding:0 24px;height:66px;flex:none}
+#title{font-size:20px;font-weight:600;flex:1;min-width:0;padding:4px 8px;margin-left:-8px;border-radius:8px;text-overflow:ellipsis}
+#title:hover:not(:focus){background:#1d1b22}
+.quiet{color:var(--dim);padding:6px 10px;border-radius:8px}.quiet:hover{color:var(--tx);background:var(--hi)}
+#list{flex:1;overflow:auto;padding:0 16px 12px}
+/* строка канала */
+.row{display:grid;grid-template-columns:34px minmax(110px,190px) minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:baseline;padding:7px 8px;border-radius:8px;width:100%;text-align:left}
+.pick .row{grid-template-columns:18px 34px minmax(110px,190px) minmax(0,1fr) minmax(0,1.1fr);cursor:pointer}
+.row:hover{background:#1c1a21}
+.row.src{background:#1f1c28}.row.dst{background:#2a2340}
+.n{color:var(--low);text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.nm.none{color:var(--dim);font-weight:400}
+.pl{color:var(--dim);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.to{font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:1px 12px;min-width:0}
+.to span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.to em{font-style:normal;color:var(--ac2);font-variant-numeric:tabular-nums}
+.to .cut{color:var(--bad);text-decoration:line-through}
+.off>:not(.cb){opacity:.38}
+.cb{width:16px;height:16px;border-radius:5px;border:1.5px solid #4b4557;flex:none}
+.row .cb{align-self:start;margin-top:2px}
+.on>.cb{background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.2l3 3 6-6.4' fill='none' stroke='%23181420' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px;border-color:var(--ac)}
+footer{border-top:1px solid var(--line);padding:12px 24px;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px 16px;min-height:74px}
+footer .grow{flex:1 1 220px;min-width:0}
+.sel{position:relative;min-width:0}
+.sel>button{display:flex;gap:8px;align-items:baseline;padding:7px 12px;margin-left:-12px;border-radius:9px;max-width:100%;text-align:left}
+.sel>button:hover{background:var(--hi)}
+.sel>button b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.sel>button::after{content:"";width:6px;height:6px;border:solid var(--dim);border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-3px);flex:none;margin-left:2px}
+header .sel{flex:1}header .sel>button b{font-size:20px}
+footer .sel{flex:1}.where{display:flex;align-items:center;gap:22px}
+footer .sel>button{display:grid;grid-template-columns:minmax(0,max-content) 1fr;column-gap:10px;justify-content:start;align-items:center;padding:4px 12px}
+footer .sel>button .sub{grid-row:2;grid-column:1/3;font-size:12.5px}footer .sel>button b{grid-area:1/1}footer .sel>button::after{grid-area:1/2}
+.acts{display:flex;align-items:center;gap:16px;flex:none}
+.sub{color:var(--dim);font-size:13px;white-space:nowrap;flex:none}
+.menu{position:absolute;left:-12px;top:calc(100% + 6px);width:420px;max-width:calc(100vw - 290px);max-height:min(380px,calc(100vh - 170px));overflow:auto;background:#221f29;border-radius:12px;padding:6px;box-shadow:0 16px 48px #000a;z-index:9}
+footer .menu{top:auto;bottom:calc(100% + 6px)}
+.menu button{display:flex;gap:10px;width:100%;padding:8px 10px;border-radius:8px;text-align:left;align-items:baseline}
+.menu button:hover,.menu button:focus-visible{background:#312c3c}
+.menu b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.menu .now{color:var(--ac2)}
+.go{background:var(--ac);color:#181420;font-weight:600;padding:10px 22px;border-radius:10px;flex:none;transition:background .12s,transform .08s}
+.go:hover{background:var(--ac2)}.go:active{transform:scale(.98)}.go:disabled{opacity:.4;cursor:default}
+main[data-drop=from] #list,main[data-drop=to] footer{background:#231d33;box-shadow:inset 0 0 0 2px var(--ac)}
+.quiet:disabled{opacity:.4;cursor:default}
+.sw{display:flex;gap:9px;align-items:center;color:var(--dim);flex:none}.sw.on{color:var(--tx)}
+.msg{color:var(--dim)}.msg .one{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msg .two{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px}.msg.bad{color:var(--bad)}.msg b{color:var(--tx);font-weight:600}
+.mid{height:100%;display:grid;place-content:center;color:var(--dim);text-align:center}
+.by{position:relative;margin-top:6px}
+.by>button{color:var(--low);font-size:12.5px;padding:6px 12px;border-radius:8px}.by>button:hover{color:var(--dim)}
+.about{left:0;top:auto;bottom:calc(100% + 6px);width:max-content;max-width:none;padding:14px 16px;user-select:text}
+.about p{color:var(--dim);font-size:12.5px}.about strong{display:block;font-weight:600;margin:2px 0 10px}
+.about .links{display:flex;gap:16px}.about .links button{display:inline;width:auto;padding:0;color:var(--ac2);border-radius:3px}
+.about .links button:hover{background:none;text-decoration:underline;text-underline-offset:3px}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#37323f;border-radius:9px;border:3px solid transparent;background-clip:content-box}
+@media(max-width:760px){body{grid-template-columns:190px 1fr!important}.menu{max-width:calc(100vw - 230px)}}
+@media(max-width:980px){.row{grid-template-columns:34px 130px minmax(0,1fr) minmax(0,1.2fr)}.pick .row{grid-template-columns:18px 34px 130px minmax(0,1fr) minmax(0,1.2fr)}}
+</style>
+<body>
+<aside>
+  <button id="new">Взять из проекта</button>
+  <div id="presets"></div>
+  <div class="by"><button id="by">О программе</button></div>
+</aside>
+<main>
+  <header></header>
+  <div id="list"></div>
+  <footer></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+let S={mode:'new',projects:[],presets:[],src:null,target:null,preset:null,tracks:[],on:new Set,master:false,tinfo:null,err:null,busy:false,done:null,name:null}
+let seq=0
+const call=async(f,...a)=>{const r=await pywebview.api[f](...a);if(!r.ok)throw new Error(r.error);return r.data}
+const ago=s=>s<90?'только что':s<3600?Math.round(s/60)+' мин назад':s<86400?Math.round(s/3600)+' ч назад':Math.round(s/86400)+' дн назад'
+const proj=p=>S.projects.find(x=>x.path===p)
+const plural=(n,a,b,c)=>{const d=n%10,h=n%100;return n+' '+(d==1&&h!=11?a:d>1&&d<5&&(h<10||h>20)?b:c)}
+const label=t=>t.n===0?(t.name||'Мастер'):(t.name||'Канал '+t.n)
+
+async function refresh(){
+  [S.projects,S.presets]=await Promise.all([call('projects'),call('presets')])
+}
+async function openNew(path){
+  const my=++seq
+  Object.assign(S,{mode:'new',preset:null,done:null,err:null,tracks:[],src:path||S.src||null})
+  S.busy=!!S.src; draw(); if(!S.src)return
+  try{const d=await call('read_project',S.src); if(my!==seq)return
+    S.tracks=d.tracks; S.on=new Set(d.tracks.filter(t=>t.n||t.plugins.length).map(t=>t.n)); S.from=proj(S.src)?.name
+  }catch(e){if(my!==seq)return; S.err=e.message}
+  S.busy=false; pickTarget(); draw(); if(S.tracks.length)await setTarget(S.target)
+}
+async function openPreset(file){
+  const my=++seq
+  Object.assign(S,{mode:'preset',preset:file,done:null,err:null,tracks:[],busy:true}); draw()
+  try{const d=await call('read_preset',file); if(my!==seq)return; S.tracks=d.tracks; S.from=d.source}catch(e){if(my!==seq)return; S.err=e.message}
+  S.busy=false
+  pickTarget()
+  draw(); await setTarget(S.target)
+}
+function pickTarget(){
+  const ok=p=>p&&p.name!==S.from&&p.path!==(S.mode==='new'&&S.src)
+  if(!ok(proj(S.target)))S.target=(S.projects.find(p=>p.open&&ok(p))||S.projects.find(ok)||{}).path||null
+}
+async function setTarget(p){
+  const my=seq; S.target=p; S.tinfo=null; S.done=null; drawFoot(); if(!p)return
+  try{const i=await call('target_info',p); if(my!==seq||S.target!==p)return
+    S.tinfo=i; S.master=hasMaster()&&!i.master; S.err=null}catch(e){if(my===seq&&S.target===p)S.err=e.message}
+  drawFoot()
+}
+const hasMaster=()=>S.tracks.some(t=>t.n===0&&t.plugins.length&&(S.mode!=='new'||S.on.has(0)))
+
+function draw(){drawSide();drawHead();drawList();drawFoot()}
+function drawSide(){
+  $('#new').classList.toggle('on',S.mode==='new')
+  $('#presets').replaceChildren(...S.presets.map(p=>{
+    const b=el('button','pr'+(p.file===S.preset?' on':'')); b.append(el('b','',p.name),el('i','',p.count??'!')); b.title=p.name
+    b.onclick=()=>openPreset(p.file); return b}))
+}
+function selector(path,pick,extra){
+  const w=el('div','sel'),b=el('button'),p=proj(path)
+  b.append(el('b','',p?p.name:'Выбрать проект')); if(p&&extra)b.append(el('span','sub',extra(p))); w.append(b)
+  b.onclick=e=>{e.stopPropagation(); const had=w.querySelector('.menu'); closeMenus(); if(had)return
+    const m=el('div','menu')
+    for(const x of S.projects){const o=el('button'); o.title=x.path
+      o.append(el('b','',x.name),el('span','sub'+(x.open?' now':''),x.open?'открыт в FL':ago(x.age))); o.onclick=()=>{closeMenus();pick(x.path)}; m.append(o)}
+    const o=el('button'); o.append(el('b','','Другой файл…')); o.onclick=async()=>{closeMenus()
+      try{const f=await call('pick_file'); if(f){S.projects=await call('projects');pick(f)}}catch(e){S.err=e.message;drawFoot()}}; m.append(o)
+    w.append(m)}
+  return w
+}
+const closeMenus=()=>document.querySelectorAll('.menu').forEach(m=>m.remove())
+document.addEventListener('click',closeMenus)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()})
+
+function drawHead(){
+  const h=$('header'); h.replaceChildren()
+  if(S.mode==='new'){h.append(selector(S.src,openNew));return}
+  const t=el('input'); t.id='title'; t.value=S.preset.slice(0,-6); t.spellcheck=false
+  t.onkeydown=e=>{if(e.key==='Enter')t.blur(); if(e.key==='Escape'){t.value=S.preset.slice(0,-6);t.blur()}}
+  t.onblur=async()=>{try{const f=await call('rename_preset',S.preset,t.value); if(f!==S.preset){S.preset=f;S.presets=await call('presets');drawSide()} t.value=f.slice(0,-6)}
+    catch(e){t.value=S.preset.slice(0,-6);S.err=e.message;drawFoot()}}
+  const d=el('button','quiet','Удалить'); d.onclick=async()=>{
+    if(d.dataset.sure){try{await call('delete_preset',S.preset);S.presets=await call('presets');openNew()}catch(e){S.err=e.message;drawFoot()}}
+    else{d.dataset.sure=1;d.textContent='Точно удалить?';setTimeout(()=>{delete d.dataset.sure;d.textContent='Удалить'},3000)}}
+  h.append(t,d)
+}
+function drawList(){
+  const L=$('#list'),pick=S.mode==='new'; L.className=pick?'pick':''; const keep=L.scrollTop
+  if(S.busy||!S.tracks.length){L.replaceChildren(el('div','mid',S.busy?'Читаю микшер…':S.err?'':S.mode==='new'?(S.src?'В этом проекте микшер пустой':'Перетащи сюда проект, из которого взять микшер: .flp или .zip'):''));return}
+  const by=Object.fromEntries(S.tracks.map(t=>[t.n,t])), rows={}
+  L.replaceChildren(...S.tracks.filter(t=>t.n||t.plugins.length).map(t=>{
+    const on=!pick||S.on.has(t.n), r=rows[t.n]=el(pick?'button':'div','row '+(on?'on':'off'))
+    if(pick){r.append(el('span','cb')); r.setAttribute('role','checkbox'); r.setAttribute('aria-checked',on)}
+    const nm=el('span','nm'+(t.name?'':' none'),label(t)); if(t.color)nm.style.color=`color-mix(in srgb,${t.color} 45%,#fff)`; nm.title=label(t)
+    const pl=el('span','pl',t.plugins.join(', ')); pl.title=t.plugins.join('\n')
+    const to=el('span','to')
+    for(const [d,v] of t.routes){ if(d===0&&t.routes.length===1&&v===null)continue
+      const x=el('span'), gone=d!==0&&(!by[d]||(pick&&!S.on.has(d)))
+      if(gone&&on)x.className='cut'
+      x.append(v===0?'сайдчейн → ':'→ ',d===0?'Мастер':by[d]?label(by[d]):'Канал '+d); if(v!==null&&v!==0)x.append(' ',el('em','',v+'%')); x.title=x.textContent; to.append(x)}
+    r.append(el('span','n',t.n||'M'),nm,pl,to)
+    r.onmouseenter=()=>{for(const [d] of t.routes)if(d)rows[d]?.classList.add('dst'); for(const s of S.tracks)if(t.n&&s.routes.some(q=>q[0]===t.n))rows[s.n]?.classList.add('src')}
+    r.onmouseleave=()=>Object.values(rows).forEach(q=>q.classList.remove('dst','src'))
+    if(pick)r.onclick=()=>{S.on.has(t.n)?S.on.delete(t.n):S.on.add(t.n);S.done=null;drawList();drawFoot()}
+    return r}))
+  L.scrollTop=keep
+}
+function drawFoot(){
+  const g=el('div','grow'),f=el('div','acts'); $('footer').replaceChildren(g)
+  if(S.done){const r=S.done,m=el('div','msg'); m.append(el('b','',r.count===1?`Канал ${r.start} добавлен`:r.count?`Каналы ${r.start}–${r.end} добавлены`:'Мастер заменён')); const w=el('div','one',r.name); w.title=r.name; m.append(w)
+    if(r.risky.length){const w=el('div','two','Проверь сайдчейн: '+r.risky.join(', ')); w.title='Перенесены не все каналы, которые шлют сюда сигнал:\n'+r.risky.join('\n'); m.append(w)}
+    g.append(m); const s=el('button','quiet','Показать файл'); s.onclick=()=>call('show_file',r.path); const b=el('button','go','Открыть в FL'); b.onclick=()=>call('open_project',r.path).catch(e=>{S.done=null;S.err=e.message;drawFoot()}); f.append(s,b); $('footer').append(f); return}
+  if(S.err&&!S.tracks.length){g.append(el('div','msg bad',S.err)); return}
+  if(!S.tracks.length)return
+  const row=el('div','where'); row.append(el('span','sub','Куда'),selector(S.target,setTarget,p=>'сохранён '+ago(p.age))); g.append(row)
+  if(S.err)g.append(el('div','msg bad',S.err))
+  if(hasMaster()&&S.tinfo){const w=el('button','sw'+(S.master?' on':'')); w.setAttribute('role','checkbox'); w.setAttribute('aria-checked',S.master); w.append(el('span','cb'),S.tinfo.master?'Заменить мастер':'Взять мастер'); w.onclick=()=>{S.master=!S.master;drawFoot()}; f.append(w)}
+  const fresh=S.mode==='new', none=fresh&&!S.on.size
+  if(fresh){const k=el('button','quiet','Сохранить пресет'); k.disabled=none; k.onclick=async()=>{k.disabled=true
+    try{const x=await call('save_preset',S.src,[...S.on],'');S.presets=await call('presets');openPreset(x)}catch(e){S.err=e.message;drawFoot()}}; f.append(k)}
+  const b=el('button','go','Вставить'); b.disabled=!S.tinfo||none; f.append(b); $('footer').append(f)
+  b.onclick=async()=>{b.disabled=true;b.textContent='Вставляю…';const my=seq
+    try{const r=fresh?await call('insert_from',S.src,[...S.on],S.target,S.master&&hasMaster()):await call('insert',S.preset,S.target,S.master); if(my!==seq)return; S.done=r;S.err=null}
+    catch(e){if(my!==seq)return; S.err=e.message} drawFoot()}
+}
+let zone=null
+const setZone=z=>{if(z===zone)return; zone=z; $('main').dataset.drop=z||''}
+document.addEventListener('dragover',e=>{e.preventDefault(); setZone(S.tracks.length&&e.target.closest?.('footer')?'to':'from')})
+document.addEventListener('dragleave',e=>{if(!e.relatedTarget)setZone(null)})
+let dropTo='from'
+document.addEventListener('drop',e=>{e.preventDefault(); dropTo=zone||'from'; setZone(null)},true)
+window.dropped=async p=>{const to=dropTo; try{const f=await call('add_file',p);S.projects=await call('projects');to==='to'?setTarget(f):openNew(f)}catch(e){S.done=null;S.err=e.message;drawFoot()}}
+$('#by').onclick=e=>{e.stopPropagation(); const had=document.querySelector('.about'); closeMenus(); if(had)return
+  const m=el('div','menu about'),l=el('div','links'); m.onclick=x=>x.stopPropagation()
+  for(const n of ['Telegram','GitHub']){const b=el('button','',n); b.onclick=()=>call('open_link',n).catch(x=>{S.err=x.message;drawFoot()}); l.append(b)}
+  m.append(el('p','','Разработчик'),el('strong','','Goth Angel (Mikhail Mikhalchenko)'),l); $('.by').append(m)}
+$('#new').onclick=()=>openNew()
+window.addEventListener('focus',async()=>{if(!window.pywebview?.api)return;try{S.projects=await call('projects');if(S.mode==='preset'&&!S.done&&!document.querySelector('.menu')&&S.target)drawFoot()}catch{}})
+const boot=async()=>{try{await refresh()}catch(e){S.err=e.message} openNew()}
+window.pywebview?.api?boot():window.addEventListener('pywebviewready',boot)
+</script>
